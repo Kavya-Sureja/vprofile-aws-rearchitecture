@@ -1,128 +1,172 @@
-VProfile – AWS Cloud Re-Architecture
+Re-Architecting VProfile Web Application on AWS
 
 1. Project Overview
 
-This project focuses on re-architecting the VProfile multi-tier Java application on AWS Cloud by replacing self-managed backend infrastructure with AWS managed services.
+- Project: VProfile AWS Re-Architecture
+- Project Type: Cloud Application Re-Architecture and Deployment
+- Application: Multi-tier Java Web Application
+- Cloud Platform: Amazon Web Services (AWS)
+- Application Hosting: AWS Elastic Beanstalk
 
-The application uses AWS Elastic Beanstalk for deployment and managed services for database, caching and messaging.
+Description:
+
+This project demonstrates the re-architecture of the VProfile multi-tier Java web application using managed AWS services. The application uses managed database, caching and messaging services, with AWS Elastic Beanstalk for application deployment.
 
 2. Project Objectives
 
-- Move backend components to AWS managed services.
-- Reduce infrastructure administration overhead.
-- Build flexible and scalable cloud infrastructure.
-- Deploy the Java application using Elastic Beanstalk.
-- Integrate managed database, caching and messaging services.
+- Cloud Re-Architecture: Understand how application dependencies can be moved to managed cloud services.
+- Managed Database: Use Amazon RDS for relational database hosting.
+- Managed Caching: Configure Amazon ElastiCache with Memcached.
+- Managed Messaging: Use Amazon MQ with RabbitMQ.
+- Application Deployment: Deploy the Java application through AWS Elastic Beanstalk.
+- Build Automation: Build and package the application using Maven.
 
-3. AWS Architecture Components
+3. Technologies and AWS Services
 
 3.1 Application Hosting
 
-- AWS Elastic Beanstalk
-- Amazon EC2 instances
-- Elastic Load Balancing
-- Auto Scaling
+- AWS Service: AWS Elastic Beanstalk
+- Purpose: Application environment management and deployment.
+- Compute: Two EC2 application instances provisioned by Elastic Beanstalk.
 
-3.2 Database Layer
+3.2 Database
 
-- Amazon RDS
-- MySQL Community 8.4
-- RDS DB Parameter Group
-- RDS DB Subnet Group
+- AWS Service: Amazon Relational Database Service (RDS)
+- Database Engine: MySQL Community Edition
+- Version: 8.4
+- DB Instance Identifier: "vprofile-rds-rearch"
+- DB Parameter Group: "vprofile-rds-rearch-paramgrp"
+- Purpose: Managed relational database hosting.
 
-3.3 Caching Layer
+3.3 Caching
 
-- Amazon ElastiCache
-- Memcached 1.6
-- ElastiCache Parameter Group
+- AWS Service: Amazon ElastiCache
+- Caching Engine: Memcached
+- Version: 1.6
+- Cache Name: "vprofile-rearch-cache"
+- Parameter Group: "vprofile-rearch-cache-paramgrp"
+- Purpose: Managed caching for the application.
 
-3.4 Messaging Layer
+3.4 Messaging
 
-- Amazon MQ
-- RabbitMQ
+- AWS Service: Amazon MQ
+- Messaging Engine: RabbitMQ
+- Purpose: Managed message broker for application messaging.
 
-3.5 Application Delivery and Storage
+3.5 Build and Deployment Tools
 
-- Amazon CloudFront
-- Amazon S3
-- Amazon Route 53
+- Compute Platform: Amazon EC2
+- Build Instance: "Builder"
+- Java Version: OpenJDK 21
+- Build Tool: Apache Maven
+- Source Control: Git
+- Deployment Artifact: "vprofile-v2.war"
+- Deployment Platform: AWS Elastic Beanstalk
 
-4. Infrastructure Configuration
+4. Application Architecture
 
-4.1 Security Groups and Key Pair
+Architecture Components
 
-- Created an EC2 key pair for instance access.
-- Configured Security Groups for the backend services.
-- Updated backend Security Group rules to allow required communication from the Elastic Beanstalk environment.
+- Application Layer: AWS Elastic Beanstalk with two EC2 application instances.
+- Database Layer: Amazon RDS running MySQL 8.4.
+- Caching Layer: Amazon ElastiCache running Memcached 1.6.
+- Messaging Layer: Amazon MQ running RabbitMQ.
 
-4.2 Amazon RDS Configuration
+Architecture Diagram
 
-- Created an RDS instance using MySQL Community 8.4.
-- Configured the RDS DB Parameter Group and DB Subnet Group.
-- Used a temporary EC2 instance with the MySQL client to connect to RDS.
-- Initialized the application database using the SQL file from the VProfile source code.
-- Verified database initialization by checking the tables.
+"VProfile AWS Re-Architecture Diagram" (architecture-diagram.png)
 
-4.3 Amazon ElastiCache Configuration
+5. Implementation Workflow
 
-- Configured ElastiCache using Memcached 1.6.
-- Created an ElastiCache Parameter Group.
-- Prepared the managed caching service for application integration.
+Step 1 – Initial AWS Configuration
 
-4.4 Amazon MQ Configuration
+- Logged in to the AWS Management Console.
+- Created an EC2 key pair.
+- Created the backend security group "vprofile-backend-sg".
+- Configured its initial self-referencing inbound rule.
 
-- Configured Amazon MQ using RabbitMQ.
-- Prepared the managed message broker for application integration.
+Step 2 – Managed Backend Services
 
-4.5 Elastic Beanstalk Configuration
+- Amazon RDS: Created the MySQL 8.4 database instance.
+- Amazon ElastiCache: Configured the Memcached 1.6 cache.
+- Amazon MQ: Created the RabbitMQ broker.
 
-- Created an Elastic Beanstalk application environment.
-- Deployed the application using two instances.
-- Updated the environment health check path to "/login".
-- Configured backend Security Group access for the Beanstalk instances.
+Step 3 – Elastic Beanstalk Environment
 
-5. Application Build and Deployment
+- Created the Elastic Beanstalk application environment.
+- Provisioned two EC2 application instances.
+- Updated backend security group access to include the Beanstalk instance security group.
+- Configured the application health check path as "/login".
 
-- Cloned the VProfile source code from GitHub.
-- Installed OpenJDK 21 and Apache Maven.
-- Performed Maven validation and testing.
-- Built the Java application and generated the WAR (Web Application Archive) artifact.
-- Deployed the WAR artifact to the Elastic Beanstalk environment.
+Step 4 – Database Initialization
 
-6. Application Access
+- Created a temporary EC2 instance for database initialization.
+- Installed the MySQL client and Git.
+- Cloned the application repository.
+- Checked out the "awsrefactor" branch.
+- Imported "src/main/resources/db_backup.sql" into Amazon RDS.
+- Verified the database tables.
+- Deleted the temporary database initialization instance.
 
-The application was accessed using the AWS-generated Elastic Beanstalk DNS endpoint:
+Step 5 – Application Build
 
-"vprorearch.us-east-1.elasticbeanstalk.com"
+- Prepared a separate EC2 instance named "Builder".
+- Installed OpenJDK 21 and Maven.
+- Cloned the application source code.
+- Checked out the "awsrefactor" branch.
+- Executed Maven validation and test commands.
+- Generated the "vprofile-v2.war" application artifact.
 
-No custom domain was purchased or configured.
+Step 6 – Application Deployment
 
-7. Application Delivery Architecture
+- Used the generated WAR artifact for deployment.
+- Deployed the application to AWS Elastic Beanstalk.
+- Accessed the application login page during project implementation.
 
-The project covered the role of the following services in application delivery:
+6. Security Configuration
 
-- Amazon CloudFront: Content Delivery Network (CDN).
-- Amazon Route 53: DNS resolution.
-- Elastic Load Balancing: Distributes incoming application traffic.
-- Elastic Beanstalk: Manages the application environment and instances.
+- Backend Security Group: "vprofile-backend-sg"
+- Initial Inbound Configuration: Self-referencing all-traffic rule.
+- Application Connectivity: Added the Beanstalk EC2 instance security group as an inbound traffic source.
+- Documentation: Refer to "security-groups.md" for the recorded security group configuration.
 
-8. Technologies and Services Used
+7. Repository Structure
 
-AWS: EC2, Elastic Beanstalk, RDS, ElastiCache, Amazon MQ, CloudFront, S3, Route 53, Elastic Load Balancing, Auto Scaling and Security Groups.
+vprofile-aws-rearchitecture/
+│
+├── README.md
+├── architecture.md
+├── architecture-diagram.png
+├── security-groups.md
+├── deployment-steps.md
+├── deployment-workflow.png
+└── aws-services.md
 
-Application and Build Tools: Linux, Git, GitHub, Git Bash, OpenJDK 21, Apache Maven and Apache Tomcat.
+8. Project Documentation
 
-Backend Technologies: MySQL, Memcached and RabbitMQ.
+- README.md: Project overview, technologies and implementation summary.
+- architecture.md: Application architecture and component relationships.
+- architecture-diagram.png: Visual representation of the application architecture.
+- security-groups.md: Backend security group configuration and connectivity.
+- deployment-steps.md: Database initialization, application build and deployment steps.
+- deployment-workflow.png: Visual representation of the deployment workflow.
+- aws-services.md: AWS services and their roles in the project.
 
 9. Key Learnings
 
-- Understanding AWS application re-architecture.
-- Integrating managed database, caching and messaging services.
-- Configuring backend connectivity and Security Groups.
-- Initializing an RDS database using a temporary EC2 instance.
-- Building and deploying a Java application using Maven and Elastic Beanstalk.
-- Understanding load balancing, Auto Scaling and content delivery.
+- AWS Cloud: Understanding application re-architecture using managed cloud services.
+- Database Management: Working with Amazon RDS and MySQL.
+- Caching: Configuring Amazon ElastiCache with Memcached.
+- Messaging: Working with Amazon MQ and RabbitMQ.
+- Application Hosting: Deploying Java applications through Elastic Beanstalk.
+- Security: Configuring security group connectivity between application and backend resources.
+- Build Process: Building Java applications using OpenJDK and Maven.
+- Database Initialization: Importing SQL backup files into a managed database.
 
-10. Project Outcome
+10. Project Status
 
-Deployed the VProfile Java application in an AWS Elastic Beanstalk environment with managed backend services, including Amazon RDS, ElastiCache and Amazon MQ.
+- Implementation: Application deployment and login-page access were completed during the project.
+- Current Infrastructure: AWS resources have since been cleaned up.
+- Application Availability: The application is not currently hosted or publicly accessible.
+- Domain: No custom domain was purchased or configured.
+- Repository Purpose: Preserves the project implementation, architecture and deployment documentation for technical reference.
