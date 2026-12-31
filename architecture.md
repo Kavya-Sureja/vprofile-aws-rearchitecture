@@ -6,9 +6,9 @@ The VProfile application was re-architected on AWS Cloud by moving its database,
 
 AWS Elastic Beanstalk was used to deploy and manage the Java application, while Amazon RDS, Amazon ElastiCache and Amazon MQ provided the backend services.
 
-The architecture also covers load balancing, Auto Scaling, content delivery and DNS.
+The project also covered AWS concepts such as load balancing, Auto Scaling, content delivery and DNS as part of the broader re-architecture design.
 
-2. Architecture Components
+2. Implemented Architecture Components
 
 2.1 Application Hosting Layer
 
@@ -16,125 +16,136 @@ AWS Elastic Beanstalk
 
 - Managed application deployment environment.
 - Hosted the VProfile Java application.
-- Environment deployed with two application instances.
-- Managed the underlying application infrastructure.
+- Provisioned two EC2 application instances.
+- Managed the underlying application environment.
 
 Elastic Load Balancing
 
-- Distributes incoming application requests across the application instances.
 - Used as part of the Elastic Beanstalk environment.
+- Distributed application requests across the application instances.
 
 Auto Scaling
 
-- Supports application instance scaling based on configured requirements.
-- Works with the Elastic Beanstalk environment.
+- Provided application instance scaling capability through the Elastic Beanstalk environment.
+- Supported adjustment of application capacity based on configured requirements.
 
 2.2 Database Layer
 
 Amazon RDS – MySQL Community 8.4
 
-- Provides managed relational database functionality.
-- Stores the application's persistent data.
-- Uses an RDS DB Parameter Group for database configuration.
-- Uses an RDS DB Subnet Group for database network placement.
+- Provided managed relational database functionality.
+- Stored the application's persistent data.
+- Used an RDS DB Parameter Group for database configuration.
+- Used an RDS DB Subnet Group for database network placement.
 
 2.3 Caching Layer
 
 Amazon ElastiCache – Memcached 1.6
 
-- Provides managed in-memory caching.
-- Reduces repeated database access for cacheable application data.
-- Uses an ElastiCache Parameter Group for configuration.
+- Provided managed in-memory caching.
+- Supported caching of application data.
+- Used an ElastiCache Parameter Group for configuration.
 
 2.4 Messaging Layer
 
 Amazon MQ – RabbitMQ
 
-- Provides managed message broker functionality.
-- Supports communication through messaging between application components.
+- Provided managed message broker functionality.
+- Supported messaging between application components.
 
-2.5 Application Delivery Layer
+3. Application Request and Backend Flow
 
-Amazon CloudFront
+The deployed application was accessed through its AWS-generated Elastic Beanstalk endpoint.
 
-- Acts as a Content Delivery Network (CDN).
-- Provides the content delivery layer in the planned architecture.
+The application environment handled incoming requests through its load balancing layer and distributed them across the provisioned application instances.
 
-Amazon Route 53
+The application instances communicated with the managed backend services:
 
-- Provides DNS functionality in the planned application delivery architecture.
+- Amazon RDS: MySQL database operations.
+- Amazon ElastiCache: Memcached caching operations.
+- Amazon MQ: RabbitMQ messaging operations.
 
-Amazon S3
-
-- Provides object storage for application artifacts.
-
-3. Application Request Flow
-
-The architecture notes describe the following intended request flow:
-
-1. Users access the application through the DNS entry.
-2. Route 53 resolves the application domain.
-3. CloudFront acts as the content delivery layer.
-4. Requests reach the Application Load Balancer.
-5. The load balancer distributes requests across the Elastic Beanstalk application instances.
-6. The application instances process requests and communicate with the managed backend services.
-
-The application backend consists of:
-
-- Amazon RDS for MySQL database operations.
-- Amazon ElastiCache for Memcached caching.
-- Amazon MQ for RabbitMQ messaging.
-
-These services provide separate backend capabilities to the application.
+These backend services provide separate capabilities to the application; they are not sequential components in a single request path.
 
 4. Backend Infrastructure and Connectivity
 
 4.1 Database Connectivity
 
-The application connects to the Amazon RDS MySQL endpoint for database operations.
-
-A temporary EC2 instance was used to initialize the database by connecting to the RDS endpoint with the MySQL client.
+- The application used the Amazon RDS MySQL endpoint for database connectivity.
+- A temporary EC2 instance was used to initialize the database.
+- The MySQL client was used to connect to RDS and import the application database backup.
+- The temporary instance was deleted after database initialization.
 
 4.2 Caching Connectivity
 
-The application uses the Amazon ElastiCache Memcached service for caching operations.
+- The application used Amazon ElastiCache with Memcached for caching operations.
+- The cache endpoint was retrieved for application connectivity.
 
 4.3 Messaging Connectivity
 
-The application uses Amazon MQ with RabbitMQ for message broker functionality.
+- The application used Amazon MQ with RabbitMQ for message broker functionality.
 
 4.4 Security Group Configuration
 
-Backend Security Groups were updated to allow the required communication from the Elastic Beanstalk application environment.
+- Created the backend security group "vprofile-backend-sg".
+- Initially configured a self-referencing inbound rule.
+- Added the Elastic Beanstalk EC2 instance security group as an inbound traffic source.
+- Configured backend connectivity through security group rules.
 
-Internal communication rules were also configured for backend connectivity.
+Refer to "security-groups.md" for the documented security group configuration.
 
-5. Application Deployment Architecture
+5. Application Build and Deployment Architecture
 
-The application deployment process involved:
+The application build and deployment process involved:
 
 1. Cloning the VProfile source code from GitHub.
-2. Installing OpenJDK 21 and Maven.
-3. Building the Java application using Maven.
-4. Generating the WAR deployment artifact.
-5. Deploying the WAR artifact to the Elastic Beanstalk environment.
-6. Running the application using the managed application instances.
+2. Checking out the "awsrefactor" branch.
+3. Preparing an EC2 build instance named "Builder".
+4. Installing OpenJDK 21 and Apache Maven.
+5. Building the Java application using Maven.
+6. Generating the "vprofile-v2.war" deployment artifact.
+7. Deploying the WAR artifact to the Elastic Beanstalk environment.
 
-The project architecture also included Amazon S3 for application artifact storage.
+Build Environment: Amazon EC2
+
+Java Version: OpenJDK 21
+
+Build Tool: Apache Maven
+
+Deployment Artifact: "target/vprofile-v2.war"
+
+Deployment Platform: AWS Elastic Beanstalk
 
 6. Application Scaling and Load Balancing
 
-Elastic Beanstalk managed the application environment, including its load balancing and Auto Scaling capabilities.
+- Elastic Beanstalk managed the application environment.
+- The environment provisioned two EC2 application instances.
+- The load balancing layer distributed requests across the application instances.
+- Auto Scaling provided the capability to adjust application capacity.
 
-The environment was deployed with two application instances.
+7. Additional AWS Architecture Concepts
 
-The load balancer distributed incoming requests across the registered application instances, while Auto Scaling provided the capability to adjust application capacity.
+The project notes also covered the following services as part of the broader AWS architecture design. Their hands-on implementation is not claimed here.
 
-7. Application Monitoring
+7.1 Amazon CloudFront
 
-CloudWatch is an AWS monitoring service relevant to the application infrastructure.
+- AWS Content Delivery Network (CDN).
+- Covered as a content delivery layer in the architecture design.
 
-The project notes identify the application environment's load balancing and Auto Scaling components as part of the managed infrastructure.
+7.2 Amazon Route 53
+
+- AWS DNS service.
+- Covered as a DNS component in the intended application request flow.
+
+7.3 Amazon S3
+
+- AWS object storage service.
+- Covered as a possible storage location for application deployment artifacts.
+
+7.4 Amazon CloudWatch
+
+- AWS monitoring and observability service.
+- Covered as a monitoring component for AWS infrastructure.
 
 8. Application Access
 
@@ -142,18 +153,21 @@ The application was accessed using the AWS-generated Elastic Beanstalk DNS endpo
 
 "vprorearch.us-east-1.elasticbeanstalk.com"
 
-No custom domain was purchased or configured.
+- Custom Domain: No custom domain was purchased or configured.
+- Access Protocol: HTTP.
+- HTTPS/SSL: Not claimed as a completed configuration.
+- Current Availability: The application is no longer hosted because the AWS resources have been cleaned up.
 
 9. AWS Architecture Diagram
 
-The following diagram illustrates the VProfile AWS re-architecture, including application hosting, managed backend services and the application delivery layer.
+The following diagram represents the confirmed core components of the VProfile AWS re-architecture.
 
 "VProfile AWS Re-Architecture Diagram" (architecture-diagram.png)
 
 10. Architecture Summary
 
-The re-architected VProfile application uses AWS managed services to reduce the need to maintain individual backend servers.
+The re-architected VProfile application demonstrates the use of AWS managed services for application hosting and backend infrastructure.
 
-Elastic Beanstalk manages application deployment, while Amazon RDS, ElastiCache and Amazon MQ provide managed database, caching and messaging capabilities.
+Elastic Beanstalk manages the Java application environment, while Amazon RDS, Amazon ElastiCache and Amazon MQ provide managed database, caching and messaging capabilities.
 
-The architecture demonstrates how a traditional multi-tier application can be moved towards a managed AWS infrastructure model.
+The project demonstrates how a traditional multi-tier Java application can be re-architected using managed AWS services.
