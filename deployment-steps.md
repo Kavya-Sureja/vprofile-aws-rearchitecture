@@ -3,11 +3,8 @@ Deployment Steps – AWS Re-Architecture
 1. AWS Account and Initial Setup
 
 1. Logged in to the AWS Management Console.
-
 2. Created an EC2 key pair for accessing the Elastic Beanstalk EC2 instances.
-
 3. Created the backend security group with the following configuration:
-   
    - Security Group: "vprofile-backend-sg"
    - Initial Inbound Rule: All traffic
    - Source: Self-referencing security group
